@@ -1,2 +1,2 @@
 def formata_valor(val):
-    return f'R$ {val:.2f}'.replace('.', ',')
+    return 'R$ ' + f'{val:,.2f}'.replace(',', 'X').replace('.', ',').replace('X', '.')

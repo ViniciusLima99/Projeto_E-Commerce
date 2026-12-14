@@ -18,7 +18,7 @@ class Produto(models.Model):
         max_length=1,
         choices=(
             ('V', 'Variável'),
-            ('V', 'Simples'),
+            ('S', 'Simples'),
         )
     )
     @staticmethod
@@ -67,7 +67,7 @@ class Variacao(models.Model):
     preco_promocional = models.FloatField(default=0)
     estoque = models.PositiveIntegerField(default=1)
     
-    def __str___(self):
+    def __str__(self):
         return self.nome or self.produto.nome
     
     class Meta:

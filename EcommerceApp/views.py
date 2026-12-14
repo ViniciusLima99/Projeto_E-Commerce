@@ -15,7 +15,7 @@ class ListaProdutos(ListView):
     template_name = 'produto/lista.html'
     context_object_name = 'produtos'
     paginate_by = 10
-    ordering_by = ['-id']
+    ordering = ['-id']
     
 class DetalheProduto(DetailView):
     model = models.Produto
@@ -44,6 +44,7 @@ class AdicionarAoCarrinho(View):
                 self.request, 
                 'Estoque insuficiente'
             )
+            return redirect(http_refere)
         if not self.request.session.get('carrinho'):
             self.request.session['carrinho'] = {}
             self.request.session.save()
@@ -68,7 +69,7 @@ class AdicionarAoCarrinho(View):
                 quantidade_carrinho = variacao_estoque
             carrinho[variacao_id]['quantidade'] = quantidade_carrinho
             carrinho[variacao_id]['preco_quantitativo'] = variacao.preco * quantidade_carrinho
-            carrinho[variacao_id]['preco_quantitativo'] = variacao.preco * quantidade_carrinho
+            carrinho[variacao_id]['preco_quantitativo_promocional'] = variacao.preco_promocional * quantidade_carrinho
 
         else:
             carrinho[variacao_id] = {
@@ -88,7 +89,7 @@ class AdicionarAoCarrinho(View):
         self.request.session.save()
         messages.success(
             self.request,
-            f'Produto {produto.nome} {variacao.nome} adicionado ao seu'
+            f'Produto {produto.nome} {variacao.nome or ""} adicionado ao seu '
             f'carrinho {carrinho[variacao_id]["quantidade"]}x.'
 
         )
@@ -97,7 +98,6 @@ class AdicionarAoCarrinho(View):
     
 class RemoverDoCarrinho(View):
     def get(self, *args, **kwargs):
-        print(0)
         http_refere = self.request.META.get(
             'HTTP_REFERER',   #se não houver referenciador da url atual, ele joga pro inicio
             reverse('produto:lista')
@@ -105,15 +105,12 @@ class RemoverDoCarrinho(View):
         variacao_id = self.request.GET.get('vid')  
         
         if not variacao_id:
-            print(1)
             return redirect(http_refere)
         
         if not self.request.session.get('carrinho'):
-            print(2)
             return redirect(http_refere)
         
         if variacao_id not in self.request.session['carrinho']:
-            print(3)
             return redirect(http_refere)
         
         carrinho = self.request.session['carrinho'][variacao_id]
@@ -166,7 +163,7 @@ class Finalizar(View):
         
 class Busca(ListaProdutos):
     def get_queryset(self, *args, **kwargs):
-        termo = self.request.GET.get('termo') or self.request.session['termo']
+        termo = self.request.GET.get('termo') or self.request.session.get('termo')
 
         qs = super().get_queryset(*args, **kwargs)
         
